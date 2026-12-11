@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Riddle Generator</title>
+    <style>
+        :root {
+            --ink: #eef5ff;
+            --muted: #9eadd2;
+            --paper: #121735;
+            --cream: #070b20;
+            --accent: #ff3cac;
+            --accent-dark: #d51c85;
+            --cyan: #25e6ff;
+            --green: #59f5b4;
+            --shadow: 0 0 24px rgba(37, 230, 255, 0.16), 0 20px 60px rgba(0, 0, 0, 0.45);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            display: grid;
+            place-items: center;
+            padding: 32px 18px;
+            color: var(--ink);
+            background:
+                radial-gradient(circle at 12% 12%, rgba(255, 60, 172, 0.2), transparent 28%),
+                radial-gradient(circle at 88% 88%, rgba(37, 230, 255, 0.16), transparent 30%),
+                var(--cream);
+            font-family: 'Courier New', monospace;
+        }
+
+        body::before {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            content: '';
+            background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 4px);
+        }
+
+        .game {
+            width: min(100%, 700px);
+            overflow: hidden;
+            border: 1px solid rgba(37, 230, 255, 0.65);
+            border-radius: 18px;
+            background: var(--paper);
+            box-shadow: var(--shadow);
+        }
+
+        .hero {
+            padding: 42px 34px 32px;
+            color: white;
+            text-align: center;
+            background: linear-gradient(135deg, #17133d, #25114a 55%, #101c4c);
+            border-bottom: 1px solid rgba(37, 230, 255, 0.45);
+        }
+
+        .back-link {
+            display: flex;
+            width: max-content;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 24px;
+            color: var(--cyan);
+            font: 700 0.85rem 'Courier New', monospace;
+            text-decoration: none;
+        }
+
+        .back-link:hover { color: white; text-shadow: 0 0 12px var(--cyan); }
+        .back-link:focus-visible { outline: 3px solid var(--cyan); outline-offset: 4px; }
+
+        .eyebrow {
+            margin: 0 0 10px;
+            color: var(--cyan);
+            font: 700 0.78rem/1.2 'Courier New', monospace;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+        }
+
+        h1 { margin: 0; color: white; text-shadow: 0 0 8px var(--cyan), 0 0 24px rgba(255, 60, 172, 0.8); font: 700 clamp(2.2rem, 8vw, 4rem)/1 'Courier New', monospace; }
+
+        .intro {
+            max-width: 480px;
+            margin: 16px auto 0;
+            color: #dce7ff;
+            font-size: 1.08rem;
+            line-height: 1.6;
+        }
+
+        .content { padding: 30px 34px 34px; background: #0f1430; }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 28px;
+        }
+
+        .stat {
+            padding: 13px 8px;
+            border-radius: 12px;
+            color: var(--muted);
+            text-align: center;
+            border: 1px solid rgba(37, 230, 255, 0.35);
+            background: #171d43;
+            font: 700 0.75rem 'Courier New', monospace;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .stat strong {
+            display: block;
+            margin-bottom: 4px;
+            color: var(--cyan);
+            font: 700 1.45rem 'Courier New', monospace;
+            text-shadow: 0 0 10px rgba(37, 230, 255, 0.7);
+            letter-spacing: 0;
+        }
+
+        .riddle-card {
+            position: relative;
+            padding: 28px 26px;
+            border: 1px solid rgba(255, 60, 172, 0.8);
+            border-radius: 12px;
+            background: #171a3b;
+            box-shadow: inset 0 0 24px rgba(255, 60, 172, 0.07), 0 0 18px rgba(255, 60, 172, 0.12);
+        }
+
+        .riddle-card::before {
+            content: '“';
+            position: absolute;
+            top: -22px;
+            left: 20px;
+            color: var(--accent);
+            font-size: 5rem;
+            line-height: 1;
+        }
+
+        #riddle {
+            min-height: 92px;
+            margin: 0;
+            color: #f1f5ff;
+            font: 700 clamp(1.2rem, 4vw, 1.7rem)/1.5 'Courier New', monospace;
+        }
+
+        form { margin-top: 26px; }
+
+        label {
+            display: block;
+            margin-bottom: 9px;
+            color: var(--muted);
+            font: 700 0.83rem 'Courier New', monospace;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .answer-row { display: flex; gap: 10px; }
+
+        input {
+            width: 100%;
+            min-width: 0;
+            padding: 14px 16px;
+            border: 1px solid rgba(37, 230, 255, 0.55);
+            border-radius: 8px;
+            outline: none;
+            color: var(--ink);
+            background: #080c24;
+            font: 1.1rem 'Courier New', monospace;
+        }
+
+        input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(37, 230, 255, 0.16), 0 0 14px rgba(37, 230, 255, 0.35); }
+
+        button {
+            border: 0;
+            border-radius: 8px;
+            padding: 0 22px;
+            cursor: pointer;
+            color: white;
+            background: var(--accent);
+            font: 700 0.9rem 'Courier New', monospace;
+            box-shadow: 0 0 14px rgba(255, 60, 172, 0.55);
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+
+        button:hover { transform: translateY(-2px); background: var(--accent-dark); box-shadow: 0 0 22px rgba(255, 60, 172, 0.8); }
+        button:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
+        button:disabled { cursor: not-allowed; opacity: 0.65; transform: none; }
+
+        #feedback {
+            min-height: 28px;
+            margin: 17px 0 0;
+            font: 700 1rem Arial, sans-serif;
+        }
+
+        #feedback.correct { color: var(--green); text-shadow: 0 0 8px rgba(89, 245, 180, 0.45); }
+        #feedback.incorrect { color: #ff78c9; }
+        #feedback.hint { color: var(--muted); }
+
+        .next-button {
+            display: none;
+            width: 100%;
+            margin-top: 18px;
+            padding: 13px;
+            background: #3047c7;
+            box-shadow: 0 0 14px rgba(48, 71, 199, 0.6);
+        }
+
+        .next-button.visible { display: block; }
+
+        .tip {
+            margin: 22px 0 0;
+            color: #7585b5;
+            text-align: center;
+            font-size: 0.93rem;
+        }
+
+        @media (max-width: 520px) {
+            .hero, .content { padding-left: 22px; padding-right: 22px; }
+            .stats { grid-template-columns: repeat(2, 1fr); }
+            .answer-row { flex-direction: column; }
+            button { min-height: 48px; }
+        }
+    </style>
+</head>
+<body>
+    <main class="game" aria-labelledby="game-title">
+        <header class="hero">
+            <a class="back-link" href="../index.html" aria-label="Back to home">
+                <span aria-hidden="true">&#8592;</span> Back to home
+            </a>
+            <p class="eyebrow">A tiny brain teaser</p>
+            <h1 id="game-title">Riddle Generator</h1>
+            <p class="intro">A new riddle is waiting. Think it through, then answer with one word.</p>
+        </header>
+
+        <section class="content">
+            <div class="stats" aria-label="Game statistics">
+                <div class="stat"><strong id="score">0</strong>Score</div>
+                <div class="stat"><strong id="streak">0</strong>Streak</div>
+                <div class="stat"><strong id="lives">3</strong>Lives</div>
+                <div class="stat"><strong id="round">1</strong>Round</div>
+            </div>
+
+            <section class="riddle-card" aria-live="polite">
+                <p id="riddle">Loading your riddle...</p>
+                <form id="answer-form">
+                    <label for="answer">Your one-word answer <span id="attempts">3 tries left</span></label>
+                    <div class="answer-row">
+                        <input id="answer" name="answer" type="text" autocomplete="off" maxlength="30" placeholder="Type one word" required>
+                        <button type="submit">Check answer</button>
+                    </div>
+                </form>
+                <p id="feedback" role="status"></p>
+                <button class="next-button" id="next-button" type="button">Next riddle</button>
+            </section>
+            <p class="tip">Tip: spelling counts, but capitalization does not.</p>
+        </section>
+    </main>
+
+    <script>
+        const riddles = [
+            { question: 'I have keys but no locks. I have space but no room. You can enter, but you cannot go inside. What am I?', answer: 'keyboard' },
+            { question: 'I speak without a mouth and hear without ears. I have no body, but I come alive with wind. What am I?', answer: 'echo' },
+            { question: 'The more you take, the more you leave behind. What am I?', answer: 'footsteps' },
+            { question: 'I am full of holes, but I can still hold water. What am I?', answer: 'sponge' },
+            { question: 'I have a face and two hands, but no arms or legs. What am I?', answer: 'clock' },
+            { question: 'I get wetter the more I dry. What am I?', answer: 'towel' },
+            { question: 'I fly without wings and cry without eyes. Wherever I go, darkness follows me. What am I?', answer: 'cloud' },
+            { question: 'I am easy to lift but hard to throw. What am I?', answer: 'feather' },
+            { question: 'I have one eye but cannot see. What am I?', answer: 'needle' },
+            { question: 'I am always in front of you but can never be seen. What am I?', answer: 'future' }
+        ];
+
+        const riddleElement = document.getElementById('riddle');
+        const form = document.getElementById('answer-form');
+        const answerInput = document.getElementById('answer');
+        const feedback = document.getElementById('feedback');
+        const nextButton = document.getElementById('next-button');
+        const scoreElement = document.getElementById('score');
+        const streakElement = document.getElementById('streak');
+        const roundElement = document.getElementById('round');
+        const livesElement = document.getElementById('lives');
+        const attemptsElement = document.getElementById('attempts');
+
+        let currentRiddle;
+        let score = 0;
+        let streak = 0;
+        let lives = 3;
+        let attempts = 0;
+        let round = 1;
+        let answered = false;
+        let gameOver = false;
+
+        function chooseRiddle() {
+            const available = riddles.filter((riddle) => riddle !== currentRiddle);
+            currentRiddle = available[Math.floor(Math.random() * available.length)];
+            riddleElement.textContent = currentRiddle.question;
+            answerInput.value = '';
+            answerInput.disabled = false;
+            attempts = 0;
+            answered = false;
+            attemptsElement.textContent = '3 tries left';
+            feedback.textContent = '';
+            feedback.className = '';
+            nextButton.classList.remove('visible');
+            nextButton.textContent = 'Next riddle';
+            form.querySelector('button').disabled = false;
+            answerInput.focus();
+        }
+
+        function restartGame() {
+            score = 0;
+            streak = 0;
+            lives = 3;
+            round = 1;
+            gameOver = false;
+            scoreElement.textContent = score;
+            streakElement.textContent = streak;
+            livesElement.textContent = lives;
+            roundElement.textContent = round;
+            chooseRiddle();
+        }
+
+        function cleanAnswer(value) {
+            return value.trim().toLowerCase().replace(/[^a-z'-]/g, '');
+        }
+
+        form.addEventListener('submit', (event) => {
+            event.preventDefault();
+            if (answered || gameOver) return;
+
+            const rawAnswer = answerInput.value.trim();
+            if (!rawAnswer || rawAnswer.split(/\s+/).length !== 1) {
+                feedback.textContent = 'Please enter a one-word answer.';
+                feedback.className = 'hint';
+                answerInput.focus();
+                return;
+            }
+
+            answered = true;
+            attempts += 1;
+            const isCorrect = cleanAnswer(rawAnswer) === currentRiddle.answer;
+
+            if (isCorrect) {
+                answerInput.disabled = true;
+                form.querySelector('button').disabled = true;
+                score += 1;
+                streak += 1;
+                feedback.textContent = streak > 1 ? `Correct! You are on a ${streak}-riddle streak.` : 'Correct! Nicely solved.';
+                feedback.className = 'correct';
+                nextButton.classList.add('visible');
+                nextButton.focus();
+            } else if (attempts < 3) {
+                answered = false;
+                answerInput.value = '';
+                attemptsElement.textContent = `${3 - attempts} ${3 - attempts === 1 ? 'try' : 'tries'} left`;
+                feedback.textContent = `Not quite. Try again — ${3 - attempts} ${3 - attempts === 1 ? 'try' : 'tries'} left.`;
+                feedback.className = 'hint';
+                answerInput.focus();
+            } else {
+                answerInput.disabled = true;
+                form.querySelector('button').disabled = true;
+                attemptsElement.textContent = '0 tries left';
+                lives -= 1;
+                streak = 0;
+                livesElement.textContent = lives;
+                feedback.textContent = `Out of tries — the answer was “${currentRiddle.answer}.” You have ${lives} ${lives === 1 ? 'life' : 'lives'} left.`;
+                feedback.className = 'incorrect';
+                nextButton.classList.add('visible');
+                if (lives === 0) {
+                    gameOver = true;
+                    riddleElement.textContent = 'Game over! You missed three riddles.';
+                    feedback.textContent = `Final score: ${score}. Start a new game when you are ready.`;
+                    nextButton.textContent = 'Restart game';
+                }
+            }
+
+            scoreElement.textContent = score;
+            streakElement.textContent = streak;
+            if (answered || gameOver) nextButton.focus();
+        });
+
+        nextButton.addEventListener('click', () => {
+            if (gameOver) {
+                restartGame();
+                return;
+            }
+            round += 1;
+            roundElement.textContent = round;
+            chooseRiddle();
+        });
+
+        chooseRiddle();
+    </script>
+</body>
+</html>

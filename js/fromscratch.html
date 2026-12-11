@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amanda's Hobbies</title>
+    <link rel="stylesheet" href="../css/fromscratch.css">
+</head>
+<body>
+    <main class="sheet">
+        <div class="sheet-frame">
+            <nav class="scratch-nav" aria-label="Scratch page navigation">
+                <div class="nav-left">
+                    <a href="../index.html">← Back to professional site</a>
+                    <a class="riddle-link" href="webapp.html">Play Riddle Generator →</a>
+                </div>
+                <a class="skip-link" href="#video">See the video ↓</a>
+            </nav>
+            <header class="header-ribbon">
+                <div class="header-copy">
+                    <p class="header-kicker">A mountain cabin collection</p>
+                    <h1>Amanda's Hobbies</h1>
+                    <p class="header-subtitle">Slow days, fresh air, and things worth making time for.</p>
+                </div>
+            </header>
+            <section class="cabin-content" aria-label="Amanda's hobbies">
+                <div class="content-mark">
+                    <span class="mountain-mark" aria-hidden="true">⌂</span>
+                </div>
+                <div class="hobby-lists">
+                    <h2>Things I Enjoy</h2>
+                    <ol>
+                        <li>
+                            Outdoor adventures
+                            <ul>
+                                <li>Hiking forest trails</li>
+                                <li>Camping under the stars</li>
+                            </ul>
+                        </li>
+                        <li>
+                            Creative time
+                            <ul>
+                                <li>Writing Stories</li>
+                                <li>Painting with fuzzy socks on</li>
+                            </ul>
+                        </li>
+                            <li>
+                            Athletic Hobbies
+                            <ul>
+                                <li>Going to the gym with Lexi</li>
+                                <li>Swimming laps</li>
+                            </ul>
+                        </li>
+                    </ol>
+                </div>
+                <div class="photo-gallery" aria-label="Outdoor memories">
+                    <figure>
+                        <img src="../assets/img/Lexi.jpeg" alt="Lexi enjoying a mountain hike">
+                        <figcaption>Lexi on the trail</figcaption>
+                    </figure>
+                    <figure>
+                        <img src="../assets/img/lexifr.jpeg" alt="Lexi and a friend outdoors">
+                        <figcaption>Adventures with friends</figcaption>
+                    </figure>
+                </div>
+                <div class="video-card" id="video">
+                    <h2>Coldplay Video because I love Coldplay</h2>
+                    <iframe
+                        src="https://www.youtube.com/embed/xK9XHVWwzI0?si=_f0iv6q3R-Hp3-Zr"
+                        title="YouTube video player"
+                        frameborder="0"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        referrerpolicy="strict-origin-when-cross-origin"
+                        allowfullscreen></iframe>
+                </div>
+                <div class="tableau-card correlation-card" id="tableau">
+                    <h2>Creativity &amp; Working Out</h2>
+                    <p>This interactive sample dataset explores whether people who work out more hours per week also report higher creativity scores.</p>
+                    <div class="chart-controls">
+                        <label for="workout-filter">Show people working out at least <strong><span id="workout-value">0</span> hours</strong> per week</label>
+                        <input id="workout-filter" type="range" min="0" max="8" value="0" step="1">
+                    </div>
+                    <div class="chart-wrap">
+                        <svg id="correlation-chart" viewBox="0 0 720 430" role="img" aria-labelledby="chart-title chart-description">
+                            <title id="chart-title">Creativity score compared with weekly workout hours</title>
+                            <desc id="chart-description">An interactive scatter plot based on made-up sample data.</desc>
+                            <g class="grid-lines"></g>
+                            <g class="trend-line"></g>
+                            <g class="points"></g>
+                            <g class="axes"></g>
+                            <text class="axis-label x-label" x="360" y="420">Workout hours per week</text>
+                            <text class="axis-label y-label" x="18" y="215" transform="rotate(-90 18 215)">Creativity score</text>
+                        </svg>
+                        <div class="chart-tooltip" id="chart-tooltip" role="status"></div>
+                    </div>
+                    <p class="correlation-result" id="correlation-result"></p>
+                    <p class="data-note">Sample data is fictional and is included for demonstration only.</p>
+                </div>
+            </section>
+        </div>
+        
+    </main>
+    <script>
+        const sampleData = [
+            { name: 'Alex', workout: 1, creativity: 48 },
+            { name: 'Blair', workout: 2, creativity: 54 },
+            { name: 'Casey', workout: 2, creativity: 61 },
+            { name: 'Drew', workout: 3, creativity: 58 },
+            { name: 'Emery', workout: 3, creativity: 66 },
+            { name: 'Frankie', workout: 4, creativity: 63 },
+            { name: 'Gray', workout: 4, creativity: 72 },
+            { name: 'Harper', workout: 5, creativity: 69 },
+            { name: 'Jules', workout: 5, creativity: 78 },
+            { name: 'Kai', workout: 6, creativity: 74 },
+            { name: 'Logan', workout: 7, creativity: 83 },
+            { name: 'Morgan', workout: 8, creativity: 88 }
+        ];
+
+        const chart = document.getElementById('correlation-chart');
+        const pointsGroup = chart.querySelector('.points');
+        const gridGroup = chart.querySelector('.grid-lines');
+        const trendGroup = chart.querySelector('.trend-line');
+        const tooltip = document.getElementById('chart-tooltip');
+        const filter = document.getElementById('workout-filter');
+        const workoutValue = document.getElementById('workout-value');
+        const result = document.getElementById('correlation-result');
+        const chartBox = { left: 72, top: 28, width: 610, height: 340 };
+
+        function xPosition(value) { return chartBox.left + (value / 8) * chartBox.width; }
+        function yPosition(value) { return chartBox.top + chartBox.height - ((value - 40) / 50) * chartBox.height; }
+
+        function correlation(data) {
+            const averageX = data.reduce((sum, item) => sum + item.workout, 0) / data.length;
+            const averageY = data.reduce((sum, item) => sum + item.creativity, 0) / data.length;
+            const numerator = data.reduce((sum, item) => sum + (item.workout - averageX) * (item.creativity - averageY), 0);
+            const denominatorX = Math.sqrt(data.reduce((sum, item) => sum + (item.workout - averageX) ** 2, 0));
+            const denominatorY = Math.sqrt(data.reduce((sum, item) => sum + (item.creativity - averageY) ** 2, 0));
+            return numerator / (denominatorX * denominatorY);
+        }
+
+        function drawChart() {
+            const minimumWorkout = Number(filter.value);
+            const visibleData = sampleData.filter((item) => item.workout >= minimumWorkout);
+            workoutValue.textContent = minimumWorkout;
+            gridGroup.innerHTML = '';
+            pointsGroup.innerHTML = '';
+            trendGroup.innerHTML = '';
+
+            [40, 50, 60, 70, 80, 90].forEach((value) => {
+                gridGroup.insertAdjacentHTML('beforeend', `<line x1="${chartBox.left}" y1="${yPosition(value)}" x2="${chartBox.left + chartBox.width}" y2="${yPosition(value)}" />`);
+                gridGroup.insertAdjacentHTML('beforeend', `<text x="${chartBox.left - 12}" y="${yPosition(value) + 4}" text-anchor="end">${value}</text>`);
+            });
+
+            for (let value = 0; value <= 8; value += 2) {
+                gridGroup.insertAdjacentHTML('beforeend', `<line x1="${xPosition(value)}" y1="${chartBox.top}" x2="${xPosition(value)}" y2="${chartBox.top + chartBox.height}" />`);
+                gridGroup.insertAdjacentHTML('beforeend', `<text x="${xPosition(value)}" y="${chartBox.top + chartBox.height + 22}" text-anchor="middle">${value}</text>`);
+            }
+
+            visibleData.forEach((item) => {
+                const point = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                point.setAttribute('cx', xPosition(item.workout));
+                point.setAttribute('cy', yPosition(item.creativity));
+                point.setAttribute('r', '8');
+                point.classList.add('data-point');
+                point.addEventListener('mouseenter', () => {
+                    tooltip.textContent = `${item.name}: ${item.workout} workout hours, creativity ${item.creativity}`;
+                    tooltip.classList.add('visible');
+                });
+                point.addEventListener('mouseleave', () => tooltip.classList.remove('visible'));
+                pointsGroup.appendChild(point);
+            });
+
+            const score = correlation(visibleData);
+            result.textContent = `Sample correlation: ${score.toFixed(2)} — ${score > 0.5 ? 'a positive relationship' : 'a weak relationship'} in this fictional dataset.`;
+        }
+
+        filter.addEventListener('input', drawChart);
+        drawChart();
+    </script>
+</body>
+</html>
